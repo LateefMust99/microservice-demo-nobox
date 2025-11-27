@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: microservices-multi-env
+spec:
+  generators:
+  - list:
+      elements:
+      - env: dev
+      - env: staging
+      - env: prod
+  template:
+    metadata:
+      name: '{{env}}-microservices'
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/yourname/k8s-microservices-demo.git
+        path: deploy
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: microservices-{{env}}

@@ -1,0 +1,21 @@
+name: Build & Deploy
+on:
+  push:
+    branches: [ main ]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Build & push backend
+      run: |
+        docker build -t ghcr.io/${{ github.repository }}-backend:${{ github.sha }} ./backend
+        echo ${{ secrets.GHCR_TOKEN }} | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+        docker push ghcr.io/${{ github.repository }}-backend:${{ github.sha }}
+    - name: Update image tag in Git
+      run: |
+        sed -i "s|ghcr.io/yourname/microservices-backend:.*|ghcr.io/yourname/microservices-backend:${{ github.sha }}|" deploy/backend/deployment.yaml
+        git config user.name "github-actions"
+        git config user.email "actions@github.com"
+        git commit -am "chore: update backend image to ${{ github.sha }}"
+        git push
